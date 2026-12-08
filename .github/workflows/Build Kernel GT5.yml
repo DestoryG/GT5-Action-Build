@@ -167,7 +167,7 @@ jobs:
           elif [ -f "kernel_workspace/Action-Build/scripts/maximize-build-space.sh" ]; then
             bash kernel_workspace/Action-Build/scripts/maximize-build-space.sh
           else
-            curl -sL "https://raw.githubusercontent.com/Numbersf/Action-Build/BakaSU/scripts/maximize-build-space.sh" | bash
+            curl -sL "https://raw.githubusercontent.com/Numbersf/Action-Build/SukiSU-Nova/scripts/maximize-build-space.sh" | bash
           fi
 
       - name: Configure Git
@@ -175,7 +175,7 @@ jobs:
           git config --global user.name "Numbersf"
           git config --global user.email "263623064@qq.com"
           mkdir kernel_workspace && cd kernel_workspace
-          git clone https://github.com/Numbersf/Action-Build.git -b BakaSU
+          git clone https://github.com/Numbersf/Action-Build.git -b SukiSU-Nova
 
       - name: Extract Manifest Info
         id: extract_info
@@ -656,7 +656,7 @@ jobs:
           echo "manager_branch=$BRANCH" >> "$GITHUB_OUTPUT"
           echo "manager_artifact=$ARTIFACT" >> "$GITHUB_OUTPUT"
 
-      - name: Add BakaSU
+      - name: Add SukiSU-Nova
         run: |
           cd kernel_workspace/kernel_platform
           KSU_META="${{ github.event.inputs.KSU_META }}"
@@ -679,7 +679,7 @@ jobs:
           [[ -n "$KSU_CUSTOM_TAG" ]] && echo "自定义版本标识: $KSU_CUSTOM_TAG" || echo "自定义版本标识: 未启用"
           [[ -n "$MANUAL_HASH" ]] && echo "手动指定 hash: $MANUAL_HASH" || echo "手动指定 hash: 未启用"
 
-          curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/${KSU_MANAGER_BRANCH}/kernel/setup.sh" | bash -s "$KSU_BUILTIN_BRANCH"
+          curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/${KSU_MANAGER_BRANCH}/kernel/setup.sh" | bash -s "$KSU_BUILTIN_BRANCH"
           cd ./KernelSU
 
           if [[ -n "$KSU_CUSTOM_TAG" ]]; then
@@ -700,7 +700,7 @@ jobs:
             fi
           fi
 
-      - name: Apply Patches BakaSU
+      - name: Apply Patches SukiSU-Nova
         env:
           FILE: ${{ github.event.inputs.FILE }}
         run: |
@@ -1005,7 +1005,7 @@ jobs:
           }
           trap 'inject_fake_config' EXIT
 
-          # BakaSU配置
+          # SukiSU-Nova配置
           set_config "CONFIG_KSU=y"
           set_config "CONFIG_KSU_MULTI_MANAGER_SUPPORT=y"
           set_config "CONFIG_KSU_TOOLKIT_SUPPORT=y"
@@ -1489,14 +1489,14 @@ jobs:
           echo "Using branch: $MANAGER_BRANCH"
           echo "Downloading artifact: $MANAGER_ARTIFACT"
 
-          run_id=$(gh api "repos/Baka-SU/BakaSU/actions/workflows/build-manager.yml/runs?branch=$MANAGER_BRANCH&status=success&event=push&per_page=1" --jq '.workflow_runs[0].id' || echo "")
+          run_id=$(gh api "repos/SukiSU-Nova/SukiSU-Nova/actions/workflows/build-manager.yml/runs?branch=$MANAGER_BRANCH&status=success&event=push&per_page=1" --jq '.workflow_runs[0].id' || echo "")
 
           if [[ -z "$run_id" ]]; then
             echo "⚠️ No successful workflow run found on branch $MANAGER_BRANCH. Skipping download."
             exit 0
           fi
 
-          artifact_url=$(gh api "repos/Baka-SU/BakaSU/actions/runs/$run_id/artifacts" | jq -r ".artifacts[] | select(.name == \"$MANAGER_ARTIFACT\") | .archive_download_url" | head -n1)
+          artifact_url=$(gh api "repos/SukiSU-Nova/SukiSU-Nova/actions/runs/$run_id/artifacts" | jq -r ".artifacts[] | select(.name == \"$MANAGER_ARTIFACT\") | .archive_download_url" | head -n1)
 
           if [[ -z "$artifact_url" ]]; then
             echo "⚠️ No artifact '$MANAGER_ARTIFACT' found in run $run_id. Skipping download."
@@ -1522,7 +1522,7 @@ jobs:
       - name: Upload AnyKernel3
         uses: actions/upload-artifact@v7
         with:
-          name: AnyKernel3_BakaSU_${{ env.KSUVER }}_${{ steps.extract_info.outputs.value }}(${{ env.CKERNEL_VERSION }})${{ steps.suffix.outputs.value }}
+          name: AnyKernel3_SukiSU-Nova_${{ env.KSUVER }}_${{ steps.extract_info.outputs.value }}(${{ env.CKERNEL_VERSION }})${{ steps.suffix.outputs.value }}
           path: ./AnyKernel3/*
 
       - name: Extract and Process ZRAM Module
@@ -1641,13 +1641,13 @@ jobs:
         run: |
           TAG_NAME=$(date +"%Y.%m.%d-%H%M")
           echo "TAG_NAME=${TAG_NAME}" >> $GITHUB_ENV
-          # 获取 BakaSU 提交 hash 用于显示
+          # 获取 SukiSU-Nova 提交 hash 用于显示
           COMMIT_HASH=$(cd kernel_workspace/kernel_platform/KernelSU && git rev-parse --short HEAD || echo "unknown")
           echo "LATEST_COMMIT_HASH=${COMMIT_HASH}" >> $GITHUB_ENV
 
       - name: Package AnyKernel3 Zip
         run: |
-          AK3ZIP_NAME="AnyKernel3_BakaSU_${{ env.KSUVER }}_${{ steps.extract_info.outputs.value }}(${{ env.CKERNEL_VERSION }})${{ steps.suffix.outputs.value }}.zip"
+          AK3ZIP_NAME="AnyKernel3_SukiSU-Nova_${{ env.KSUVER }}_${{ steps.extract_info.outputs.value }}(${{ env.CKERNEL_VERSION }})${{ steps.suffix.outputs.value }}.zip"
           cd AnyKernel3
           zip -r "../$AK3ZIP_NAME" ./*
           echo "AK3ZIP_NAME=$AK3ZIP_NAME" >> $GITHUB_ENV
@@ -1664,7 +1664,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG_NAME }}
-          name: "Kernel Build ${{ env.TAG_NAME }} (BakaSU ${{ env.LATEST_COMMIT_HASH }})"
+          name: "Kernel Build ${{ env.TAG_NAME }} (SukiSU-Nova ${{ env.LATEST_COMMIT_HASH }})"
           body: |
             ### 构建详情
             - **设备配置**: `${{ github.event.inputs.FILE }}`
@@ -1672,7 +1672,7 @@ jobs:
             - **Android 版本**: `${{ env.ANDROID_VERSION }}`
             - **构建模式**: `${{ github.event.inputs.FAST_BUILD == 'true' && '极速构建 (Fast)' || '常规构建' }}`
             - **集成模块**:
-                - BakaSU: `${{ env.LATEST_COMMIT_HASH }}`
+                - SukiSU-Nova: `${{ env.LATEST_COMMIT_HASH }}`
                 - 额外的SUSFS管理模块: `${{ github.event.inputs.SUSFS_META != '-1' && '✅' || '❌' }}`
                 - ZRAM 优化: `${{ env.ZRAM_ALGO }} (${{ env.ZRAM_SIZE }})`
           files: |
