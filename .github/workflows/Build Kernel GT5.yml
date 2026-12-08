@@ -33,7 +33,7 @@ on:
         type: choice
         description: "内核模块实现方式//Kernel module implementation method"
         required: true
-        default: KPM
+        default: KPN
         options:
           - KPM
           - KPN
