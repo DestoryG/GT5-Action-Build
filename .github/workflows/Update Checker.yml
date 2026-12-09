@@ -5,7 +5,7 @@ permissions:
   actions: write
 
 env:
-  UPSTREAM_REPO: Baka-SU/BakaSU
+  UPSTREAM_REPO: SukiSU-Nova/SukiSU-Nova
   UPSTREAM_BRANCH: main
 
 on:
